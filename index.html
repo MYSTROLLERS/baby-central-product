@@ -187,7 +187,6 @@ h1{font-size:36px;line-height:1.15;margin:8px 0 6px}
 .svc-text{background:#fff;color:#159947;border:1.5px solid #159947}
 .svc-ic{width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
 .svc-ic svg{width:32px;height:32px;fill:#1d6fd1}
-.svc-delivery .svc-line{margin-top:6px;color:#222}
 @media(max-width:640px){.svc{grid-template-columns:1fr}}
 .sections{max-width:980px;margin:54px auto 0}
 .sections h2{font-size:28px;border-bottom:2px solid #eee;padding-bottom:10px}
@@ -282,10 +281,11 @@ footer.sitefoot a:hover{text-decoration:underline}
 .notify input{flex:1;min-width:0;border:1px solid #bbb;border-radius:999px;padding:13px 18px;font-size:16px}
 .notify button{background:#111;color:#fff;border:0;border-radius:999px;padding:13px 22px;font-weight:900;cursor:pointer;font-family:inherit}
 .notify .nmsg{margin-top:10px;font-weight:800}
-.ziprow{display:flex;gap:8px;justify-content:center;margin-top:14px}
-.ziprow input{width:130px;border:1px solid #bbb;border-radius:999px;padding:11px 16px;font-size:16px;text-align:center}
-.ziprow button{background:#1d6fd1;color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:900;cursor:pointer;font-family:inherit}
-.zipmsg{margin-top:10px;font-weight:800;line-height:1.45}
+.svc-ship{font-weight:900;color:#222!important;font-size:16px!important}
+.svc-divider{border:0;border-top:1px solid #b9d2ef;margin:16px 8px}
+.svc-local{font-weight:900;color:#222!important}
+.svc-call{margin-top:10px!important}
+.svc-call a{color:#1d6fd1;font-weight:900;text-decoration:none}
 @media(max-width:900px){.revgrid{grid-template-columns:1fr}
 .stickybar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:900;gap:12px;align-items:center;background:#fff;border-top:1px solid #e5e5e5;box-shadow:0 -4px 18px rgba(0,0,0,.10);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
 .stickybar img{width:52px;height:52px;object-fit:contain;background:#f7f7f7;border-radius:10px}
@@ -312,7 +312,7 @@ body{padding-bottom:86px}}
 // Add to Cart = old Lightspeed cart, exact variant only, never
 // a guessed color. Registry = incoming-product flow, shown color.
 const BC_API="https://sywoefzcfpeazlfdgltk.supabase.co/functions/v1/gift-money";
-const BUILT_AT="2026-12-30T14:17:35.212050+00:00";
+const BUILT_AT="2026-12-30T14:22:06.212765+00:00";
 const BRAND_LOGOS={"7am":"https://cdn.shoplightspeed.com/shops/608968/files/6491220/280x180x2/7-am.jpg","adenanais":"https://cdn.shoplightspeed.com/shops/608968/files/13810812/280x180x2/aden-anais.jpg","albialma":"https://cdn.shoplightspeed.com/shops/608968/files/59398718/280x180x2/albi-alma.jpg","americanbaby":"https://cdn.shoplightspeed.com/shops/608968/files/6491662/280x180x2/american-baby.jpg","avent":"https://cdn.shoplightspeed.com/shops/608968/files/6491780/280x180x2/avent.jpg","babybjorn":"https://cdn.shoplightspeed.com/shops/608968/files/6491810/280x180x2/baby-bjorn.jpg","babybrezza":"https://cdn.shoplightspeed.com/shops/608968/files/22668362/280x180x2/baby-brezza.jpg","babycentral":"https://cdn.shoplightspeed.com/shops/608968/files/60049621/280x180x2/baby-central.jpg","babydelight":"https://cdn.shoplightspeed.com/shops/608968/files/19557541/280x180x2/baby-delight.jpg","babyfrr":"https://cdn.shoplightspeed.com/shops/608968/files/19759046/280x180x2/baby-frr.jpg","babyhome":"https://cdn.shoplightspeed.com/shops/608968/files/6653945/280x180x2/baby-home.jpg","babyjogger":"https://cdn.shoplightspeed.com/shops/608968/files/6491866/280x180x2/baby-jogger.jpg","babyletto":"https://cdn.shoplightspeed.com/shops/608968/files/41924193/280x180x2/baby-letto.jpg","babyshusher":"https://cdn.shoplightspeed.com/shops/608968/files/45361946/280x180x2/baby-shusher.jpg","babyark":"https://cdn.shoplightspeed.com/shops/608968/files/64093966/280x180x2/babyark.jpg","babymoov":"https://cdn.shoplightspeed.com/shops/608968/files/6653952/280x180x2/babymoov.jpg","bambini":"https://cdn.shoplightspeed.com/shops/608968/files/23541557/280x180x2/bambini.jpg","bbluv":"https://cdn.shoplightspeed.com/shops/608968/files/19558159/280x180x2/bbluv.jpg","beaba":"https://cdn.shoplightspeed.com/shops/608968/files/6492671/280x180x2/beaba.jpg","bebeaulait":"https://cdn.shoplightspeed.com/shops/608968/files/6653969/280x180x2/bebe-au-lait.jpg","becobabycarrier":"https://cdn.shoplightspeed.com/shops/608968/files/6654009/280x180x2/beco-baby-carrier.jpg","bedgear":"https://cdn.shoplightspeed.com/shops/608968/files/6492741/280x180x2/bed-gear.jpg","bestchairs":"https://cdn.shoplightspeed.com/shops/608968/files/6492743/280x180x2/best-chairs.jpg","bibs":"https://cdn.shoplightspeed.com/shops/608968/files/45361928/280x180x2/bibs.jpg","bigoshi":"https://cdn.shoplightspeed.com/shops/608968/files/21189189/280x180x2/big-oshi.jpg","bigjigstoys":"https://cdn.shoplightspeed.com/shops/608968/files/13810367/280x180x2/bigjigs-toys.jpg","bob":"https://cdn.shoplightspeed.com/shops/608968/files/24877368/280x180x2/bob.jpg","boon":"https://cdn.shoplightspeed.com/shops/608968/files/6492733/280x180x2/boon.jpg","boppy":"https://cdn.shoplightspeed.com/shops/608968/files/6653892/280x180x2/boppy.jpg","breathablebaby":"https://cdn.shoplightspeed.com/shops/608968/files/19759435/280x180x2/breathable-baby.jpg","britax":"https://cdn.shoplightspeed.com/shops/608968/files/6492758/280x180x2/britax.jpg","bugaboo":"https://cdn.shoplightspeed.com/shops/608968/files/6492790/280x180x2/bugaboo.jpg","buggygear":"https://cdn.shoplightspeed.com/shops/608968/files/6492797/280x180x2/buggy-gear.jpg","bumbleride":"https://cdn.shoplightspeed.com/shops/608968/files/6492800/280x180x2/bumbleride.jpg","bumbo":"https://cdn.shoplightspeed.com/shops/608968/files/39149369/280x180x2/bumbo.jpg","bundleofdreams":"https://cdn.shoplightspeed.com/shops/608968/files/19981138/280x180x2/bundle-of-dreams.jpg","camilmondodelbambino":"https://cdn.shoplightspeed.com/shops/608968/files/57455556/280x180x2/cam-il-mondo-del-bambino.jpg","charliecrane":"https://cdn.shoplightspeed.com/shops/608968/files/62542524/280x180x2/charlie-crane.jpg","chicco":"https://cdn.shoplightspeed.com/shops/608968/files/6492803/280x180x2/chicco.jpg","clek":"https://cdn.shoplightspeed.com/shops/608968/files/6492807/280x180x2/clek.jpg","cocovillage":"https://cdn.shoplightspeed.com/shops/608968/files/72044694/280x180x2/coco-village.jpg","comfycubs":"https://cdn.shoplightspeed.com/shops/608968/files/59282236/280x180x2/comfy-cubs.jpg","comotomo":"https://cdn.shoplightspeed.com/shops/608968/files/22566522/280x180x2/comotomo.jpg","cuddlebarn":"https://cdn.shoplightspeed.com/shops/608968/files/6513047/280x180x2/cuddle-barn.jpg","cybex":"https://cdn.shoplightspeed.com/shops/608968/files/6513046/280x180x2/cybex.jpg","dadada":"https://cdn.shoplightspeed.com/shops/608968/files/66351290/280x180x2/dadada.jpg","dekor":"https://cdn.shoplightspeed.com/shops/608968/files/6513053/280x180x2/dekor.jpg","dikang":"https://cdn.shoplightspeed.com/shops/608968/files/27350031/280x180x2/dikang.jpg","diono":"https://cdn.shoplightspeed.com/shops/608968/files/15944962/280x180x2/diono.jpg","doona":"https://cdn.shoplightspeed.com/shops/608968/files/6492085/280x180x2/doona.jpg","drbrown":"https://cdn.shoplightspeed.com/shops/608968/files/6513038/280x180x2/dr-brown.jpg","drtalbots":"https://cdn.shoplightspeed.com/shops/608968/files/64093978/280x180x2/dr-talbots.jpg","dreamonme":"https://cdn.shoplightspeed.com/shops/608968/files/39149188/280x180x2/dream-on-me.jpg","ergobaby":"https://cdn.shoplightspeed.com/shops/608968/files/6649029/280x180x2/ergobaby.jpg","fatbraintoy":"https://cdn.shoplightspeed.com/shops/608968/files/6649024/280x180x2/fat-brain-toy.jpg","firstessentials":"https://cdn.shoplightspeed.com/shops/608968/files/44582990/280x180x2/first-essentials.jpg","fisherprice":"https://cdn.shoplightspeed.com/shops/608968/files/19862683/280x180x2/fisher-price.jpg","fizzybaby":"https://cdn.shoplightspeed.com/shops/608968/files/21545581/280x180x2/fizzy-baby.jpg","funflex":"https://cdn.shoplightspeed.com/shops/608968/files/6513041/280x180x2/funflex.jpg","greensprouts":"https://cdn.shoplightspeed.com/shops/608968/files/23541501/280x180x2/green-sprouts.jpg","halo":"https://cdn.shoplightspeed.com/shops/608968/files/6513043/280x180x2/halo.jpg","hubbleconnected":"https://cdn.shoplightspeed.com/shops/608968/files/57455570/280x180x2/hubble-connected.jpg","hushcribs":"https://cdn.shoplightspeed.com/shops/608968/files/67062887/280x180x2/hush-cribs.jpg","icandy":"https://cdn.shoplightspeed.com/shops/608968/files/6654039/280x180x2/i-candy.jpg","inglesina":"https://cdn.shoplightspeed.com/shops/608968/files/6513045/280x180x2/inglesina.jpg","jjcolecollections":"https://cdn.shoplightspeed.com/shops/608968/files/6513023/280x180x2/jj-cole-collections.jpg","joolz":"https://cdn.shoplightspeed.com/shops/608968/files/6643160/280x180x2/joolz.jpg","joon":"https://cdn.shoplightspeed.com/shops/608968/files/59810839/280x180x2/joon.jpg","kaloo":"https://cdn.shoplightspeed.com/shops/608968/files/6513024/280x180x2/kaloo.jpg","keababies":"https://cdn.shoplightspeed.com/shops/608968/files/27757545/280x180x2/kea-babies.jpg","keekaroo":"https://cdn.shoplightspeed.com/shops/608968/files/53625787/280x180x2/keekaroo.jpg","kidco":"https://cdn.shoplightspeed.com/shops/608968/files/20807112/280x180x2/kidco.jpg","lamaze":"https://cdn.shoplightspeed.com/shops/608968/files/6653867/280x180x2/lamaze.jpg","lascal":"https://cdn.shoplightspeed.com/shops/608968/files/6513027/280x180x2/lascal.jpg","lilliputiens":"https://cdn.shoplightspeed.com/shops/608968/files/75679015/280x180x2/lilliputiens.jpg","livingtextile":"https://cdn.shoplightspeed.com/shops/608968/files/52317147/280x180x2/living-textile.jpg","lovetodream":"https://cdn.shoplightspeed.com/shops/608968/files/64093987/280x180x2/love-to-dream.jpg","lullabyearth":"https://cdn.shoplightspeed.com/shops/608968/files/6513033/280x180x2/lullaby-earth.jpg","maisonchic":"https://cdn.shoplightspeed.com/shops/608968/files/52317043/280x180x2/maison-chic.jpg","mam":"https://cdn.shoplightspeed.com/shops/608968/files/6513034/280x180x2/mam.jpg","mamasandpapas":"https://cdn.shoplightspeed.com/shops/608968/files/6785083/280x180x2/mamas-and-papas.jpg","marymeyer":"https://cdn.shoplightspeed.com/shops/608968/files/42149357/280x180x2/mary-meyer.jpg","maxicosi":"https://cdn.shoplightspeed.com/shops/608968/files/6513015/280x180x2/maxi-cosi.jpg","medela":"https://cdn.shoplightspeed.com/shops/608968/files/6513016/280x180x2/medela.jpg","melissaanddoug":"https://cdn.shoplightspeed.com/shops/608968/files/6492415/280x180x2/melissa-and-doug.jpg","melojuvenile":"https://cdn.shoplightspeed.com/shops/608968/files/33098892/280x180x2/melo-juvenile.jpg","memoi":"https://cdn.shoplightspeed.com/shops/608968/files/59398906/280x180x2/memoi.jpg","micro":"https://cdn.shoplightspeed.com/shops/608968/files/62285877/280x180x2/micro.jpg","mimakids":"https://cdn.shoplightspeed.com/shops/608968/files/6513020/280x180x2/mima-kids.jpg","monami":"https://cdn.shoplightspeed.com/shops/608968/files/39148515/280x180x2/mon-ami.jpg","monogrambynamesake":"https://cdn.shoplightspeed.com/shops/608968/files/61689332/280x180x2/monogram-by-namesake.jpg","moonlightslumber":"https://cdn.shoplightspeed.com/shops/608968/files/6513021/280x180x2/moonlight-slumber.jpg","mountainbuggy":"https://cdn.shoplightspeed.com/shops/608968/files/6513060/280x180x2/mountain-buggy.jpg","mutsy":"https://cdn.shoplightspeed.com/shops/608968/files/6513022/280x180x2/mutsy.jpg","namesake":"https://cdn.shoplightspeed.com/shops/608968/files/54795568/280x180x2/namesake.jpg","nanit":"https://cdn.shoplightspeed.com/shops/608968/files/28494037/280x180x2/nanit.jpg","natartjuvenile":"natart-logo.webp","natart":"natart-logo.webp","nattou":"https://cdn.shoplightspeed.com/shops/608968/files/59810906/280x180x2/nattou.jpg","naturalmat":"https://cdn.shoplightspeed.com/shops/608968/files/6655784/280x180x2/natural-mat.jpg","naturepedic":"https://cdn.shoplightspeed.com/shops/608968/files/6512994/280x180x2/naturepedic.jpg","nestjuvenile":"https://cdn.shoplightspeed.com/shops/608968/files/6492323/280x180x2/nest-juvenile.jpg","nest":"https://cdn.shoplightspeed.com/shops/608968/files/6492323/280x180x2/nest-juvenile.jpg","norani":"https://cdn.shoplightspeed.com/shops/608968/files/57455604/280x180x2/norani.jpg","nurseryworks":"https://cdn.shoplightspeed.com/shops/608968/files/6513005/280x180x2/nursery-works.jpg","oeuf":"https://cdn.shoplightspeed.com/shops/608968/files/6513012/280x180x2/oeuf.jpg","oilo":"https://cdn.shoplightspeed.com/shops/608968/files/52541100/280x180x2/oilo.jpg","orbelle":"https://cdn.shoplightspeed.com/shops/608968/files/21189065/280x180x2/orbelle.jpg","palifurniture":"https://cdn.shoplightspeed.com/shops/608968/files/6492185/280x180x2/pali-furniture.jpg","pegperego":"https://cdn.shoplightspeed.com/shops/608968/files/29916789/280x180x2/peg-perego.jpg","playtots":"https://cdn.shoplightspeed.com/shops/608968/files/6512992/280x180x2/play-tots.jpg","primobaby":"https://cdn.shoplightspeed.com/shops/608968/files/6513063/280x180x2/primo-baby.jpg","princelionheart":"https://cdn.shoplightspeed.com/shops/608968/files/6513085/280x180x2/prince-lionheart.jpg","qdos":"https://cdn.shoplightspeed.com/shops/608968/files/6652236/280x180x2/qdos.jpg","romer":"https://cdn.shoplightspeed.com/shops/608968/files/68319598/280x180x2/romer.jpg","rominafurniture":"https://cdn.shoplightspeed.com/shops/608968/files/48371099/280x180x2/romina-furniture.jpg","rookiehumans":"https://cdn.shoplightspeed.com/shops/608968/files/19758991/280x180x2/rookie-humans.jpg","royalmark":"https://cdn.shoplightspeed.com/shops/608968/files/44581383/280x180x2/royal-mark.jpg","sashaskiddieproducts":"https://cdn.shoplightspeed.com/shops/608968/files/19759222/280x180x2/sashas-kiddie-products.jpg","sassy":"https://cdn.shoplightspeed.com/shops/608968/files/19560337/280x180x2/sassy.jpg","schylling":"https://cdn.shoplightspeed.com/shops/608968/files/15944938/280x180x2/schylling.jpg","sillybillyz":"https://cdn.shoplightspeed.com/shops/608968/files/6492108/280x180x2/silly-billyz.jpg","silvafurniture":"https://cdn.shoplightspeed.com/shops/608968/files/64093991/280x180x2/silva-furniture.jpg","silvercross":"https://cdn.shoplightspeed.com/shops/608968/files/6513132/280x180x2/silver-cross.jpg","skiphop":"https://cdn.shoplightspeed.com/shops/608968/files/6513133/280x180x2/skip-hop.jpg","snuz":"https://cdn.shoplightspeed.com/shops/608968/files/67593275/280x180x2/snuz.jpg","sorelle":"https://cdn.shoplightspeed.com/shops/608968/files/21189056/280x180x2/sorelle.jpg","squishable":"https://cdn.shoplightspeed.com/shops/608968/files/23848304/280x180x2/squishable.jpg","stokke":"https://cdn.shoplightspeed.com/shops/608968/files/6512956/280x180x2/stokke.jpg","strollair":"https://cdn.shoplightspeed.com/shops/608968/files/6670203/280x180x2/stroll-air.jpg","sugarmaple":"https://cdn.shoplightspeed.com/shops/608968/files/39148949/280x180x2/sugar-maple.jpg","summer":"https://cdn.shoplightspeed.com/shops/608968/files/19716213/280x180x2/summer.jpg","sunshine":"https://cdn.shoplightspeed.com/shops/608968/files/52317528/280x180x2/sunshine.jpg","thebarringtoncollection":"https://cdn.shoplightspeed.com/shops/608968/files/63664167/280x180x2/the-barrington-collection.jpg","thefirstyears":"https://cdn.shoplightspeed.com/shops/608968/files/19715102/280x180x2/the-first-years.jpg","themommyhook":"https://cdn.shoplightspeed.com/shops/608968/files/6512957/280x180x2/the-mommy-hook.jpg","thule":"https://cdn.shoplightspeed.com/shops/608968/files/53106783/280x180x2/thule.jpg","tinylove":"https://cdn.shoplightspeed.com/shops/608968/files/6512961/280x180x2/tiny-love.jpg","tomy":"https://cdn.shoplightspeed.com/shops/608968/files/6513114/280x180x2/tomy.jpg","toyroyal":"https://cdn.shoplightspeed.com/shops/608968/files/39148609/280x180x2/toyroyal.jpg","trendlabs":"https://cdn.shoplightspeed.com/shops/608968/files/65759350/280x180x2/trend-labs.jpg","tulipjuvenile":"https://cdn.shoplightspeed.com/shops/608968/files/6512959/280x180x2/tulip-juvenile.jpg","tulip":"https://cdn.shoplightspeed.com/shops/608968/files/6512959/280x180x2/tulip-juvenile.jpg","tuntunbaby":"https://cdn.shoplightspeed.com/shops/608968/files/60049535/280x180x2/tuntun-baby.jpg","ubbiworld":"https://cdn.shoplightspeed.com/shops/608968/files/6653930/280x180x2/ubbi-world.jpg","ulubulu":"https://cdn.shoplightspeed.com/shops/608968/files/39247544/280x180x2/ulubulu.jpg","uppababy":"https://cdn.shoplightspeed.com/shops/608968/files/6512962/280x180x2/uppababy.jpg","usborne":"https://cdn.shoplightspeed.com/shops/608968/files/39346625/280x180x2/usborne.jpg","valcobaby":"https://cdn.shoplightspeed.com/shops/608968/files/6492862/280x180x2/valco-baby.jpg","vidiamo":"https://cdn.shoplightspeed.com/shops/608968/files/22234258/280x180x2/vidiamo.jpg","vihart":"https://cdn.shoplightspeed.com/shops/608968/files/67593356/280x180x2/vihart.jpg","vulli":"https://cdn.shoplightspeed.com/shops/608968/files/6492856/280x180x2/vulli.jpg","warmies":"https://cdn.shoplightspeed.com/shops/608968/files/34643172/280x180x2/warmies.jpg","wayb":"https://cdn.shoplightspeed.com/shops/608968/files/19562551/280x180x2/wayb.jpg","westwoodbaby":"https://cdn.shoplightspeed.com/shops/608968/files/53625408/280x180x2/westwood-baby.jpg","winxblink":"https://cdn.shoplightspeed.com/shops/608968/files/22234367/280x180x2/winx-blink.jpg","yookidoo":"https://cdn.shoplightspeed.com/shops/608968/files/23284115/280x180x2/yookidoo.jpg","zoeynaturals":"https://cdn.shoplightspeed.com/shops/608968/files/29360476/280x180x2/zoey-naturals.jpg","zubels":"https://cdn.shoplightspeed.com/shops/608968/files/61213865/280x180x2/zubels.jpg"};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Mike Dec 29 2026: cents always show (.00) on the product
@@ -597,7 +597,8 @@ function specRows(p,color,v){
 // Category-based only — never guessed from the title.
 const isFurniture=p=>/furniture|nursery chairs/i.test(String((p&&p[5])||''));
 const deliveryLine=p=>isFurniture(p)
- ?'Delivery and Assembly $149':'Delivery and Assembly FREE';
+ ?'Furniture delivery & assembly $149 locally.'
+ :'Baby gear delivered & assembled FREE locally.';
 const WISHLIST_URL='https://www.mystrollers.com/account/wishlist/';
 // Exact old-site add pattern seen on mystrollers.com homepage
 // Dec 29 2026: /account/wishlistAdd/<productId>/?variant_id=<id>
@@ -696,8 +697,11 @@ function swipeStep(dx,dy){
  return x<0?1:-1}
 // Features 1-8 (Mike Dec 29 2026 "add all"): sticky cart, Buy
 // Now, zoom, Google reviews, Complete the set, Notify, shared
-// recently-viewed cookie, delivery ZIP check. No invented
-// dates/ZIP ranges/reviews; exact variant only, never guessed.
+// recently-viewed cookie. No invented dates/reviews; exact
+// variant only, never guessed. (Delivery ZIP checker removed
+// Dec 30 2026 — customers thought local-only; box now leads
+// with We Ship Nationwide, Mike approved sample + furniture
+// ships too.)
 const buyNowUrl=(p,variantId,qty)=>cartUrlFor(p&&p[2],variantId,qty);
 // Verified checkout route (Mike Dec 29 2026 "Buy now checkout
 // not working to correct place"): the old site's own pages link
@@ -795,7 +799,14 @@ function ensureRegistryFrame(){
  registryFrame.src=REGISTRY_ORIGIN+'/?embed=add';
  registryFrame.title='Baby Central registry';
  registryFrame.setAttribute('aria-hidden','true');
- registryFrame.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
+ registryFrame.tabIndex=-1;
+ // position:fixed (Mike Dec 30 9:21 AM: Add to Registry added
+ // correctly but scrolled all the way to the bottom). The old
+ // position:absolute with no top/left put the 1px frame at its
+ // static spot at the END of body, so focus inside the registry
+ // app scrolled the page down to it. Fixed + off-screen can
+ // never pull the page anywhere.
+ registryFrame.style.cssText='position:fixed;top:0;left:-100px;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
  let resolveReady,rejectReady;
  const promise=new Promise((res,rej)=>{resolveReady=res;rejectReady=rej});
  registryReady={promise,resolve:resolveReady};
@@ -811,9 +822,21 @@ function ensureRegistryFrame(){
  return promise}
 async function addToRegistryStay(product,el,label){
  if(el&&el.dataset.busy)return false;
+ // Belt-and-braces for the Dec 30 scroll-to-bottom: hold the
+ // customer's place while the bridge works, unless they
+ // deliberately scroll/touch during the add.
+ const holdY=window.scrollY;let userMoved=false;
+ const markMoved=()=>{userMoved=true};
+ window.addEventListener('wheel',markMoved,{passive:true,once:true});
+ window.addEventListener('touchmove',markMoved,{passive:true,once:true});
+ const holdIv=setInterval(()=>{if(!userMoved&&
+   Math.abs(window.scrollY-holdY)>2)window.scrollTo(0,holdY)},100);
+ const releaseHold=()=>{clearInterval(holdIv);
+  window.removeEventListener('wheel',markMoved);
+  window.removeEventListener('touchmove',markMoved)};
  if(el){el.dataset.busy='1';el.setAttribute('aria-busy','true');
   el.textContent='Adding…'}
- const finish=(text,ms)=>{if(!el)return;delete el.dataset.busy;
+ const finish=(text,ms)=>{releaseHold();if(!el)return;delete el.dataset.busy;
   el.removeAttribute('aria-busy');el.textContent=text;
   setTimeout(()=>{if(el.isConnected&&!el.dataset.busy)
    el.textContent=label},ms||2600)};
@@ -843,13 +866,6 @@ async function addToRegistryStay(product,el,label){
    'Open Registry');
   finish('Could not add — tap again',3500);return false}}
 
-const validZip=z=>/^\d{5}$/.test(String(z||'').trim());
-function deliveryMessage(zip,p){
- if(!validZip(zip))return 'Enter a 5-digit ZIP code.';
- return 'Local delivery is available in the tri-state NY area. '+
-  (isFurniture(p)?'Furniture delivery and assembly is $149. '
-   :'Baby gear is delivered and assembled FREE locally. ')+
-  'Call or text 718-372-2229 to schedule your delivery day.'}
 const bundleTotal=items=>(items||[]).reduce((s,x)=>s+(x.checked?Number(x.price)||0:0),0);
 function exactVariantFor(product,all){
  const vars=(all||[]).filter(v=>/^\d+$/.test(String(v.variantId||'')));
@@ -1092,11 +1108,10 @@ function render(){
  '<div class="svc-btns"><a class="svc-call" href="tel:+17183722229">Call</a>'+
  '<a class="svc-text" href="sms:+17183722229">Text Us</a></div></div>'+
  '<div class="svcbox svc-delivery"><span class="svc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12v11H2zM14 9h4.2L21 12.4V16h-7z"/><circle cx="6.5" cy="17.8" r="2"/><circle cx="17" cy="17.8" r="2"/></svg></span>'+
- '<h3>Local Delivery Available</h3><p>Tri-State NY area</p>'+
- '<p class="svc-line">'+esc(deliveryLine(p))+'</p>'+
- '<div class="ziprow"><input id="zip" inputmode="numeric" maxlength="5" placeholder="ZIP code" aria-label="ZIP code">'+
- '<button type="button" id="zipBtn">Check delivery</button></div>'+
- '<div class="zipmsg" id="zipMsg"></div></div></div>'+
+ '<h3>We Ship Nationwide</h3><p class="svc-ship">Free shipping over $50*</p>'+
+ '<hr class="svc-divider"><p class="svc-local">Local Delivery — Tri-State NY Area</p>'+
+ '<p>'+esc(deliveryLine(p))+'</p>'+
+ '<p class="svc-call">Call or text <a href="tel:+17183722229">718-372-2229</a> to schedule.</p></div></div>'+
  '<div class="perks">'+
  '<div class="perk"><span class="ic">↩️</span><span><b>21-day returns</b> · Free shipping over $50*</span></div></div>'+
  '</section></div>'+
@@ -1453,10 +1468,6 @@ function attachFeatures(acc){
   try{await fetch(add,{credentials:'include',mode:'no-cors'});
    location.href=co}
   catch(err){location.href=add}};
- const zipBtn=$('zipBtn');
- if(zipBtn)zipBtn.onclick=()=>{$('zipMsg').textContent=deliveryMessage($('zip').value,cur)};
- const zip=$('zip');
- if(zip)zip.addEventListener('keydown',e=>{if(e.key==='Enter')zipBtn.click()});
  const nBtn=$('notifyBtn');
  if(nBtn)nBtn.onclick=async()=>{
   const contact=$('notifyContact').value.trim(),msg=$('notifyMsg');
