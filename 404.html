@@ -378,6 +378,19 @@ const stockClass=s=>!s?'':s.code===1?'back':s.code===0?'out':'in';
 // Hidden for unknown, 0, Available to Order, Out of stock, and
 // untracked (code 3) — never a fake quantity.
 const stockQtyLabel=s=>(s&&s.code===2&&Number(s.qty)>0)?'Qty in stock: '+Math.floor(Number(s.qty)):'';
+// Audit fix 6 (Dec 31 2026): the in-store badge is exact-color
+// only, same as Qty. The product-level row aggregates every
+// color, so with no color picked on a multi-color item it
+// showed "Come See In Store" when ANY color was in stock,
+// even if the pictured color was out. Now: multi-color shows
+// the selected color's row only (none picked / no row for
+// that color = no badge, never guessed); single/no-variant
+// items keep the product row (it is that item); variants not
+// resolved yet = no badge until proven.
+function exactStock(resolved,variantCount,variantStock,productStock){
+ if(!resolved)return null;
+ if(variantCount>1)return variantStock||null;
+ return variantStock||productStock||null}
 function relatedProducts(products,p,limit){
  const cat=String(p[5]||'').toLowerCase(),brand=String(p[4]||'').toLowerCase();
  const top=cat.split('>')[0].trim();
@@ -1201,7 +1214,9 @@ function renderBuy(){
  else colorline.style.display='none';
  document.querySelectorAll('#tiles .tile').forEach((el,i)=>el.classList.toggle('on',i===sel));
  const vs=v?stockForVariant(v.variantId):null;
- const s=vs||stockForProduct(cur);
+ // Badge + Notify use exact-color stock only (audit fix 6):
+ // no any-color product-row fallback on multi-color items.
+ const s=exactStock(resolved,variants.length,vs,stockForProduct(cur));
  const st=$('stock');
  if(s){st.className='stock show '+stockClass(s);st.textContent=stockLabel(s)}
  else{st.className='stock';st.textContent=''}
