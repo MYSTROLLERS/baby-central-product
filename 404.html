@@ -594,8 +594,16 @@ function specRows(p,color,v){
  return rows}
 // Service boxes (Mike Dec 29 2026 photo): furniture categories
 // pay $149 local delivery/assembly, everything else (gear) FREE.
-// Category-based only — never guessed from the title.
-const isFurniture=p=>/furniture|nursery chairs/i.test(String((p&&p[5])||''));
+// Audit fix 1 (Dec 31 2026): a main furniture piece filed only
+// under a collection category (Oilo Margot glider under New
+// Arrivals) still pays $149. A real product-type category is
+// trusted as-is, and accessory titles never flip — catalog scan
+// Dec 31: exactly 1 of 2,154 products changes line (Margot).
+const isFurniture=p=>{const cat=String((p&&p[5])||'');
+ if(/furniture|nursery chairs/i.test(cat))return true;
+ if(!/new arrivals|shop by need|closeout|best sellers|gifts/i.test(cat))return false;
+ if(/sheet|skirt|liner|bedding|mattress|protector|\bpad\b|knob|tray|rail|conversion|extension|cover|pillow|cushion|blanket/i.test(String((p&&p[0])||'')))return false;
+ return['glider','crib','dresser','furniture'].includes(productKind(p))};
 const deliveryLine=p=>isFurniture(p)
  ?'Furniture delivery & assembly $149 locally.'
  :'Baby gear delivered & assembled FREE locally.';
