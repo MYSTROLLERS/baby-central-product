@@ -391,6 +391,20 @@ function exactStock(resolved,variantCount,variantStock,productStock){
  if(!resolved)return null;
  if(variantCount>1)return variantStock||null;
  return variantStock||productStock||null}
+// Audit fix 7 (Dec 31 2026) + Mike's Dec 30 qty-cap rule:
+// quantity caps at inventory ONLY for eCom "Visible when in
+// stock" items (stock row auto=1, from the backend visibility
+// flag). Always-visible items never cap, even at Qty 1 — they
+// can be ordered. Unknown/untracked (code 3) fails open.
+// The stepper allowed 9 at "Qty in stock: 1" with no cap at
+// all on this page; the cart/category cap was built Dec 30
+// but the product page part never went live.
+function qtyCapFor(s){
+ return s&&s.auto&&s.code!==3&&Number(s.qty)>=0
+  ?Math.floor(Number(s.qty)):null}
+function cappedQty(n,cap){
+ const q=Math.max(1,Math.min(9,parseInt(n)||1));
+ return cap===null||cap===undefined?q:Math.max(1,Math.min(q,cap))}
 function relatedProducts(products,p,limit){
  const cat=String(p[5]||'').toLowerCase(),brand=String(p[4]||'').toLowerCase();
  const top=cat.split('>')[0].trim();
@@ -953,7 +967,7 @@ const GOOGLE_REVIEWS=[
  {name:'Rossana DeStefano',when:'6 months ago',text:'I\u2019ve shopped at Baby Central for three of my grandchildren. Mike is super nice to work with , he has the most competitive pricing and the most beautiful furniture and cribs . Thank you for your excellent customer service !! Will be back!!'}];
 /*PRODUCT-CORE-END*/
 const $=id=>document.getElementById(id);
-let PRODUCTS=[],STOCK=null,cur=null,variants=[],sel=-1,qtyN=1,resolved=false,RECENT_ITEMS=[],variantPromise=null;
+let PRODUCTS=[],STOCK=null,cur=null,variants=[],sel=-1,qtyN=1,resolved=false,RECENT_ITEMS=[],variantPromise=null,qtyCapNote=null;
 let DETAILS_STATE='idle';
 let galleryUrls=[],galleryIdx=0,galleryTouched=false;
 function readRecent(){
@@ -981,9 +995,15 @@ function variantImg(v){
   return 'https://cdn.shoplightspeed.com/shops/'+shopId(cur[3])+'/files/'+v.imageId+'/500x500x2/image.jpg';
  return cur[3]}
 function stockForProduct(p){const s=STOCK&&STOCK.p&&STOCK.p[slugOf(p[2])];
- return Array.isArray(s)?{code:s[0],qty:s[1]}:null}
+ return Array.isArray(s)?{code:s[0],qty:s[1],auto:s[2]===1}:null}
 function stockForVariant(id){const s=STOCK&&id&&STOCK.v&&STOCK.v[String(id)];
- return Array.isArray(s)?{code:s[0],qty:s[1]}:null}
+ return Array.isArray(s)?{code:s[0],qty:s[1],auto:s[2]===1}:null}
+// Cap for the exact selected color (audit fix 6 exactStock:
+// multi-color no-pick/unresolved = no cap, never an aggregate).
+function currentQtyCap(){
+ const v=selectedVariant();
+ const vs=v?stockForVariant(v.variantId):null;
+ return qtyCapFor(exactStock(resolved,variants.length,vs,stockForProduct(cur)))}
 function sanitizeDesc(html){
  if(!html)return '<p>Call us at 718-372-2229 or visit our Brooklyn showroom for details on this item.</p>';
  try{const doc=new DOMParser().parseFromString(String(html),'text/html');
@@ -1204,7 +1224,12 @@ function render(){
  $('qminus').onclick=()=>setQty(qtyN-1);$('qplus').onclick=()=>setQty(qtyN+1);
  $('q').addEventListener('change',()=>setQty(parseInt($('q').value)||1));
  setMeta(p);renderBuy()}
-function setQty(n){qtyN=Math.max(1,Math.min(9,n));const q=$('q');if(q)q.value=qtyN;renderBuy()}
+function setQty(n){
+ const cap=currentQtyCap();
+ const want=Math.max(1,Math.min(9,parseInt(n)||1));
+ qtyN=cappedQty(want,cap);
+ qtyCapNote=cap!==null&&want>cap?{cap:cap,qty:qtyN}:null;
+ const q=$('q');if(q)q.value=qtyN;renderBuy()}
 function selectedVariant(){return sel>=0?variants[sel]:null}
 function renderBuy(){
  if(!cur||!$('addcart'))return;
@@ -1225,8 +1250,21 @@ function renderBuy(){
  // item (or variants not resolved yet) hides it rather than
  // showing a summed total. Single/no-variant items use the
  // product row. Unknown/0/backorder/out/untracked stay hidden.
+ // Qty cap (audit fix 7): re-check on every render so picking
+ // a color (or stock arriving after load) caps a quantity set
+ // earlier; Add/Buy/sticky/bundle below all use capped qtyN.
+ const cap=qtyCapFor(s);
+ if(cap!==null&&qtyN>cap){qtyN=Math.max(1,cap);qtyCapNote={cap:cap,qty:qtyN}}
+ else if(qtyCapNote&&qtyCapNote.cap!==cap)qtyCapNote=null;
+ const qInput=$('q');
+ if(qInput){qInput.value=qtyN;
+  if(cap!==null)qInput.max=Math.max(1,cap);
+  else qInput.removeAttribute('max')}
  const qel=$('stockqty');
- if(qel)qel.textContent=!resolved?'':stockQtyLabel(v?vs:(variants.length>1?null:stockForProduct(cur)));
+ if(qel)qel.textContent=qtyCapNote
+  ?(qtyCapNote.cap===0?'Only 0 available \u2014 out of stock'
+   :'Only '+qtyCapNote.cap+' available \u2014 quantity set to '+qtyCapNote.qty)
+  :(!resolved?'':stockQtyLabel(v?vs:(variants.length>1?null:stockForProduct(cur))));
  const deep=v?variantDeepUrl(cur[2],v.variantId):productPageUrl(cur);
  const cart=v?cartUrlFor(cur[2],v.variantId,qtyN):'';
  const btn=$('addcart');
@@ -1488,6 +1526,8 @@ function attachFeatures(acc){
   const v=await ensureExactVariant(el,label);
   const add=v?cartUrlFor(cur[2],v.variantId,qtyN):'';
   if(!add){pickColorStay(el,label);return}
+  if(currentQtyCap()===0){
+   showToastMsg('Only 0 available \u2014 this item is out of stock');return}
   addStayOnPage(add,el,label)}};
  attachAddCart($('addcart'),'🛒 Add to Cart');
  attachAddCart($('stickyCart'),'Add to Cart');
@@ -1511,6 +1551,8 @@ function attachFeatures(acc){
   const add=v?cartUrlFor(cur[2],v.variantId,qtyN):'';
   const co=checkoutUrlFor(cur[2]);
   if(!add||!co){pickColorStay(bn,label);return}
+  if(currentQtyCap()===0){
+   showToastMsg('Only 0 available \u2014 this item is out of stock');return}
   bn.dataset.busy='1';bn.textContent='Adding…';
   try{await fetch(add,{credentials:'include',mode:'no-cors'});
    location.href=co}
@@ -1547,7 +1589,8 @@ function attachFeatures(acc){
     try{await fetch(cartUrlFor(b.p[2],b.variant.variantId,1),
      {credentials:'include',mode:'no-cors'});added++}catch(e){failed=true}}}
   const mainAdd=cartUrlFor(cur[2],v.variantId,qtyN);
-  try{await fetch(mainAdd,{credentials:'include',mode:'no-cors'});
+  if(currentQtyCap()===0)failed=true;
+  else try{await fetch(mainAdd,{credentials:'include',mode:'no-cors'});
    added+=cartQtyFromAddUrl(mainAdd)}catch(e){failed=true}
   delete addAll.dataset.busy;addAll.disabled=false;
   if(added){const count=bumpCartCount(added);showAddedToast(count);
