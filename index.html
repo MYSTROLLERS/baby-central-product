@@ -286,6 +286,7 @@ footer.sitefoot a:hover{text-decoration:underline}
 .notify button{background:#111;color:#fff;border:0;border-radius:999px;padding:13px 22px;font-weight:900;cursor:pointer;font-family:inherit}
 .notify .nmsg{margin-top:10px;font-weight:800}
 .svc-ship{font-weight:900;color:#222!important;font-size:16px!important}
+.svc-foot{font-size:12px!important;color:#555!important;margin-top:4px!important;line-height:1.4!important}
 .svc-divider{border:0;border-top:1px solid #b9d2ef;margin:16px 8px}
 .svc-local{font-weight:900;color:#222!important}
 .svc-schedule{margin-top:12px!important;background:#e3f6ea;border:1px solid #b7e3c8;border-radius:10px;padding:11px 12px;color:#173d27!important;font-weight:700}
@@ -650,9 +651,20 @@ const isFurniture=p=>{const cat=String((p&&p[5])||'');
  if(!/new arrivals|shop by need|closeout|best sellers|gifts/i.test(cat))return false;
  if(/sheet|skirt|liner|bedding|mattress|protector|\bpad\b|knob|tray|rail|conversion|extension|cover|pillow|cushion|blanket/i.test(String((p&&p[0])||'')))return false;
  return['glider','crib','dresser','furniture'].includes(productKind(p))};
-const deliveryLine=p=>isFurniture(p)
- ?'Furniture delivery & assembly $149 locally.'
- :'Baby gear delivered & assembled FREE locally.';
+// Audit fix 8 (Dec 31 2026): small items do not carry the big-
+// item line — 60 furniture items under $149 (e.g. $18 knob set)
+// said "$149 locally", 274 gear items under $20 (pacifiers)
+// said "delivered & assembled FREE". They get a neutral local-
+// delivery line instead; no price/free claim invented. At/over
+// the audit thresholds Mike's lines are unchanged (furniture
+// $149, gear FREE). Unknown price = neutral, never a claim.
+const deliveryLine=p=>{const price=Number(p&&p[1]);
+ if(isFurniture(p))return price>=149
+  ?'Furniture delivery & assembly $149 locally.'
+  :'Furniture delivery & assembly available locally — call or text for details.';
+ return price>=20
+  ?'Baby gear delivered & assembled FREE locally.'
+  :'Local delivery available — call or text to schedule.'};
 const WISHLIST_URL='https://www.mystrollers.com/account/wishlist/';
 // Exact old-site add pattern seen on mystrollers.com homepage
 // Dec 29 2026: /account/wishlistAdd/<productId>/?variant_id=<id>
@@ -1174,6 +1186,7 @@ function render(){
  '<a class="svc-text" href="sms:+17183722229">Text Us</a></div></div>'+
  '<div class="svcbox svc-delivery"><span class="svc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12v11H2zM14 9h4.2L21 12.4V16h-7z"/><circle cx="6.5" cy="17.8" r="2"/><circle cx="17" cy="17.8" r="2"/></svg></span>'+
  '<h3>We Ship Nationwide</h3><p class="svc-ship">Free shipping over $50*</p>'+
+ '<p class="svc-foot">*Orders over $50 in the 48 contiguous US. Exclusions apply; furniture may have different shipping fees.</p>'+
  '<hr class="svc-divider"><p class="svc-local">Local Delivery — Tri-State NY Area</p>'+
  '<p>'+esc(deliveryLine(p))+'</p>'+
  '<p class="svc-schedule">Call or text <a href="tel:+17183722229">718-372-2229</a> to schedule.</p></div></div>'+
