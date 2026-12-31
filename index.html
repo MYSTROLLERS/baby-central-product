@@ -398,7 +398,7 @@ function relatedProducts(products,p,limit){
 // made for Sleepi V3, an adapter made for Vista V3) — universal
 // accessories are never guessed. Never invented, never another
 // model's gear (no Minu parts on a Vista page).
-const MODEL_STOP=new Set(('stroller strollers complete convertible crib bed dresser chair highchair high infant car seat lightweight double single with and for the in on of to renew classic modern deluxe premium collection system travel folding full size assembled drawer closeout sale new gliding swivel recliner manual electronic power glider ottoman nightstand bookcase hutch changer changing tray rail rails kit conversion toddler double wide short modern').split(' '));
+const MODEL_STOP=new Set(('stroller strollers complete convertible crib bed dresser chair highchair high infant car seat lightweight double single with and for the in on of to renew classic modern deluxe premium collection system travel folding full size assembled drawer closeout sale new gliding swivel recliner manual electronic power glider ottoman nightstand bookcase hutch changer changing tray rail rails kit conversion toddler double wide short modern playard playpen bassinet sleeper').split(' '));
 const titleTokens=s=>String(s||'').toLowerCase().replace(/[®™]/g,'')
  .replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);
 function modelInfo(p){
@@ -414,7 +414,10 @@ function modelInfo(p){
  const attached=toks[0]&&toks[0].match(/^([a-z]{3,})(\d)$/);
  let primary='',generation='';
  if(attached){primary=attached[1];generation=attached[2]}
- const rest=toks.filter(t=>!MODEL_STOP.has(t)&&(t.length>=2||t==='x'||/^\d$/.test(t)));
+ // A version token is never the model (audit fix 3, Dec 31
+ // 2026: "V3 Vista/Cruz/Minu V2 Bassinet" matched every V3
+ // accessory, incl. Stokke Sleepi V3 mattress/sheets).
+ const rest=toks.filter(t=>!MODEL_STOP.has(t)&&!/^v\d$/.test(t)&&(t.length>=2||t==='x'||/^\d$/.test(t)));
  if(!primary)primary=rest[0]||'';
  const version=toks.find(t=>/^v\d$/.test(t)||/^[a-z]\d$/.test(t))||'';
  if(!generation&&/^[1-9]$/.test(rest[1]||'')&&rest[0]===primary)generation=rest[1];
@@ -427,8 +430,8 @@ function accessoryType(x){
  if(/seat complete|with bassinet|complete stroller|stroller with seat/.test(t))return null;
  if(/dresser/.test(t)&&!/knob/.test(t))return null;
  if(/(high ?chair|highchair)/.test(t)&&/with|classic|high ?chair[^,]*,|high ?chair.*\band\b/.test(t))return null;
- if(/car seat with base|infant car seat/.test(t)&&!/adapter|cover|protector/.test(t))return null;
- if(/stroller/.test(t)&&!has(/adapter|adaptor|rain|travel ?bag|organizer|cup holder|snack tray|piggy|board|liner|footmuff|canopy|bassinet stand|bumper bar/))return null;
+ if(/car seat with base|infant car seat/.test(t)&&!/adapter|cover|protector|travel ?bag/.test(t))return null;
+ if(/stroller/.test(t)&&!has(/adapter|adaptor|rain|travel ?bag|organizer|cup holder|parent console|snack tray|piggy|board|liner|footmuff|handmuff|mittens|canopy|bassinet stand|bumper bar/))return null;
  if(/(high ?chair|highchair)/.test(t)&&!has(/cushion|tray|baby set|newborn set|storage/))return null;
  if(/\bcrib\b/.test(t)&&!has(/sheet|rail|mattress|changer|extension|canopy|drape|conversion/))return null;
  if(has(/mattress cover|basket cover|handle bar cover|bumper covers|seat protector|wheel covers|snap on storage|storage basket|essentials bag|tote bag|cooler/))return['cover',24];
@@ -447,17 +450,17 @@ function accessoryType(x){
  if(has(/rumble ?seat|second seat|sibling seat|seat pack/))return['seat',44];
  if(has(/bassinet stand/))return['stand',30];
  if(has(/bassinet|carrycot|\bcot\b/))return['bassinet',42];
- if(has(/footmuff|handmuff|ganoosh|\bliner\b|snugseat|\bcushion|winter cover|\binsert\b|inlay|leg rest|handle bar|\bpillow\b/))return['comfort',28];
+ if(has(/footmuff|handmuff|mittens|ganoosh|\bliner\b|snugseat|\bcushion|winter cover|\binsert\b|inlay|leg rest|handle bar|\bpillow\b/))return['comfort',28];
  if(has(/conversion|bed rail|guard rail/))return['conversion',36];
  if(has(/toddler rail/))return['rail',38];
  if(has(/footboard/))return['footboard',30];
  if(has(/changing tray|changer/))return['changing-tray',34];
  if(has(/baby set|newborn set/))return['baby-set',40];
  if(has(/storage bin/))return['storage',26];
- if(has(/fitted sheet|protection sheet|sheet set|\bsheet\b/))return['sheet',28];
+ if(has(/fitted sheets?|protection sheets?|sheet set|\bsheets?\b|protector pad/))return['sheet',28];
  if(has(/extension/))return['extension',32];
  if(has(/mattress/))return['mattress',30];
- if(has(/all[- ]terrain wheels|wheel reflectors|wheel caps|\bwheels\b/))return['wheels',22];
+ if(has(/all[- ]terrain wheels|wheel reflectors|wheel caps|wheel packs?|\bwheels\b/))return['wheels',22];
  if(has(/latch base|car seat base|infant.*\bbase\b/))return['base',26];
  if(/accessor/.test(t))return['accessory',18];
  return null}
@@ -474,9 +477,21 @@ function productKind(p){
  if(/dresser|\bchest\b/.test(t)&&!/knob|changing tray$/.test(t))return'dresser';
  if(/night ?stand|bookcase|toddler bed|full size bed|twin bed|bunk bed/.test(t)&&!/crib|conversion/.test(t))return'furniture';
  if(/glider|recliner|chair and half/.test(t)&&!/ottoman|cushion/.test(t))return'glider';
- if(/\bcrib\b/.test(t)&&!/sheet|rail|mattress|changer|canopy|extension|conversion|liner/.test(t))return'crib';
- if(/bassinet|sleeper/.test(t)&&!/stand|sheet|mattress|cover|bag|liner|protector|rain/.test(t))return'bassinet';
- if(!bundle&&accessoryType(p)&&!/complete|stroller with/.test(t))return'accessory';
+ // Audit fix 3 (Dec 31 2026): an accessory's own page gets no
+ // accessory row even when its title names the main product it
+ // fits (Vista Lower Adaptor "...Bassinet, Mesa...", Ridge
+ // Parent Console, YOYO Mittens, Royal Mark Crib Sheets,
+ // Naturepedic protector pad, Babybjorn canopy, Doona travel
+ // bag, Valco wheel packs). A bassinet itself (type bassinet),
+ // bundles, and main strollers/cribs named as such stay main.
+ const ownType=accessoryType(p);
+ if(!bundle&&ownType&&ownType[0]!=='bassinet'&&
+  !/complete|stroller with|with (bumper bar|bassinet|seat|toddler)/.test(t)&&
+  !/(double|single|jogging|lightweight|complete) stroller|convertible crib|complete bassinet|bassinet complete/.test(t))
+  return'accessory';
+ if(/\bcrib\b/.test(t)&&!/sheets?|rail|mattress|changer|canopy|extension|conversion|liner/.test(t))return'crib';
+ if(/bassinet|sleeper/.test(t)&&!/stand|sheets?|mattress|cover|bag|liner|protector|rain/.test(t))return'bassinet';
+ if(!bundle&&ownType&&!/complete|stroller with/.test(t))return'accessory';
  if(/stroller|seat complete|seat with bassinet/.test(t)||/strollers > (single|double|light)/.test(c))return'stroller';
  if(/\bcrib\b|sleepi (bed|mini bundle)/.test(t))return'crib';
  if(/dresser|changing table|changer dresser/.test(t))return'dresser';
