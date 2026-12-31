@@ -125,8 +125,12 @@
 .brandlogo{height:64px;max-width:260px;object-fit:contain;object-position:left}
 .brandtext{font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#777}
 h1{font-size:36px;line-height:1.15;margin:8px 0 6px}
-.sku{color:#777;font-size:14px;font-weight:700;letter-spacing:.02em;margin:6px 0 2px;min-height:18px}
-.sku:empty{display:none}
+/* Audit fix 5 (Dec 31 2026): SKU space is ALWAYS reserved.
+   1,849 of 2,154 products get their SKU from the live lookup,
+   so the line starts blank; hiding it while empty made the
+   title jump down when the SKU arrived. Fixed one-line height
+   (nowrap) so blank -> SKU -> color change never moves layout. */
+.sku{color:#777;font-size:14px;font-weight:700;letter-spacing:.02em;margin:6px 0 2px;min-height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .price{font-size:34px;font-weight:900;color:#000;margin:18px 0 8px}
 .stock{display:none;gap:8px;align-items:center;font-weight:800;border-radius:999px;padding:7px 14px;font-size:14px}
 .stock.show{display:inline-flex}
@@ -1084,6 +1088,11 @@ function attachGallery(){
   if(b)showGallery(parseInt(b.dataset.galleryI))})}
 function render(){
  const p=cur,logo=brandLogo(p[4]);
+ // Audit fix 5: show the catalog backup SKU/MPN (305 products)
+ // in the first paint instead of blank-then-pop-in; the live
+ // lookup still replaces it with the exact variant SKU, and
+ // renderBuy keeps the same reserved line. No color is guessed.
+ const sku0=skuFor(p,null),sku0Text=sku0?sku0.label+': '+sku0.value:'';
  const previousGallery=galleryUrls[galleryIdx]||'';
  const crumbs=p[5]?p[5].split('>').map(x=>x.trim()).filter(Boolean):[];
  const acc=accessoryProducts(PRODUCTS,p,12);
@@ -1102,7 +1111,7 @@ function render(){
   '<button type="button" data-img="'+esc(u)+'" data-i="'+i+'" class="'+(i===0?'on':'')+'" aria-label="View image '+(i+1)+'"><img src="'+esc(u)+'" alt="" loading="lazy" draggable="false"></button>').join('')+'</div></section>'+
  '<section>'+(logo?'<img class="brandlogo" src="'+esc(logo)+'" alt="'+esc(p[4])+'" onerror="this.outerHTML=\'<div class=brandtext>'+esc(p[4])+'</div>\'">'
   :'<div class="brandtext">'+esc(p[4]||'Baby Central')+'</div>')+
- '<div class="sku" id="sku"></div><h1>'+esc(p[0])+'</h1>'+
+ '<div class="sku" id="sku">'+esc(sku0Text)+'</div><h1>'+esc(p[0])+'</h1>'+
  '<div class="price">'+money(p[1])+'</div>'+
  '<span class="stock" id="stock"></span><div class="stockqty" id="stockqty"></div>'+
  '<div class="colorline" id="colorline" style="display:none">Color: <b id="colorname"></b></div>'+
