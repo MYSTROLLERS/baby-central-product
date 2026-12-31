@@ -406,16 +406,62 @@ function qtyCapFor(s){
 function cappedQty(n,cap){
  const q=Math.max(1,Math.min(9,parseInt(n)||1));
  return cap===null||cap===undefined?q:Math.max(1,Math.min(q,cap))}
-function relatedProducts(products,p,limit){
+// Audit fix 9 (Dec 31 2026): related row on every page, and
+// never an out-of-stock or closeout card. Three products with
+// no category and a one-off brand (Beaba bottle brush, Maison
+// Chic pacifier blankie, Martin Aranda romper) scored under
+// the brand/category threshold and got no row at all; closeout
+// and out-of-stock items could also rank into the row. Now
+// those cards are excluded (catalog availability, closeout in
+// title/category, and true-stock code 0 when stock has loaded)
+// and a title-token fallback fills the row only when brand/
+// category matches run short — shared product-kind words
+// (bottle brush, pacifier blankie, romper), never random items.
+const RELATED_STOP=new Set(('the and with for in on of to a an baby infant newborn toddler kids child children set pack case cover covers color colour size small large white black grey gray pink blue green red brown beige cream natural winter summer real fur').split(' '));
+const RELATED_KIND=new Set(('brush pacifier blankie blanket romper onesie bodysuit outfit dress pajamas stroller crib dresser glider ottoman bassinet carrier mattress sheet sheets pillow towel bib socks shoes hat mittens footmuff raincover canopy tray console organizer bag backpack').split(' '));
+const relatedTokens=s=>new Set(String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').split(/\s+/)
+ .filter(t=>t.length>=3&&!/^\d+$/.test(t)&&!RELATED_STOP.has(t)));
+function relatedEligible(x,stockBySlug){
+ if(/out of stock/i.test(String(x[6]||'')))return false;
+ if(/closeout/i.test(String(x[0]||''))||/closeout/i.test(String(x[5]||'')))return false;
+ const s=stockBySlug&&stockBySlug[slugOf(x[2])];
+ return !(Array.isArray(s)&&s[0]===0)}
+function relatedProducts(products,p,limit,stockBySlug){
  const cat=String(p[5]||'').toLowerCase(),brand=String(p[4]||'').toLowerCase();
- const top=cat.split('>')[0].trim();
- return products.filter(x=>x!==p&&slugOf(x[2])!==slugOf(p[2])).map(x=>{
+ const top=cat.split('>')[0].trim(),want=limit||4;
+ const pool=products.filter(x=>x!==p&&slugOf(x[2])!==slugOf(p[2])&&relatedEligible(x,stockBySlug));
+ const ranked=pool.map(x=>{
   let s=0;const xc=String(x[5]||'').toLowerCase();
   if(brand&&String(x[4]||'').toLowerCase()===brand)s+=40;
   if(cat&&xc===cat)s+=50;else if(top&&xc.split('>')[0].trim()===top)s+=18;
   if(Math.abs(Number(x[1])-Number(p[1]))<Math.max(50,Number(p[1])*.35))s+=8;
   return{x,s}}).filter(r=>r.s>=18).sort((a,b)=>b.s-a.s||a.x[0].localeCompare(b.x[0]))
-  .slice(0,limit||4).map(r=>r.x)}
+  .slice(0,want).map(r=>r.x);
+ if(ranked.length>=want)return ranked;
+ const have=new Set(ranked.map(x=>slugOf(x[2])));
+ const mine=relatedTokens(p[0]);
+ const fill=pool.filter(x=>!have.has(slugOf(x[2]))).map(x=>{
+  const shared=[...relatedTokens(x[0])].filter(t=>mine.has(t));
+  const strong=shared.some(t=>RELATED_KIND.has(t));
+  let s=shared.length*10+(strong?5:0);
+  if(brand&&String(x[4]||'').toLowerCase()===brand)s+=4;
+  if(Math.abs(Number(x[1])-Number(p[1]))<Math.max(50,Number(p[1])*.35))s+=2;
+  return{x,s,ok:shared.length>=2||strong}})
+  .filter(r=>r.ok).sort((a,b)=>b.s-a.s||a.x[0].localeCompare(b.x[0]))
+  .slice(0,want-ranked.length).map(r=>r.x);
+ const out=ranked.concat(fill);
+ if(out.length>=want)return out;
+ // Last resort for a one-of-a-kind clothing item with no
+ // category (the Martin Aranda romper is the only romper):
+ // other clothing, closest price first — never random gear.
+ if(/romper|onesie|bodysuit|outfit|pajama|layette/.test(String(p[0]||'').toLowerCase())){
+  const have2=new Set(out.map(x=>slugOf(x[2])));
+  const clothes=pool.filter(x=>!have2.has(slugOf(x[2]))&&
+   String(x[5]||'').toLowerCase().split('>')[0].trim()==='clothing')
+   .sort((a,b)=>((/romper|onesie|bodysuit|outfit|pajama/.test(b[0].toLowerCase())?1:0)-(/romper|onesie|bodysuit|outfit|pajama/.test(a[0].toLowerCase())?1:0))||Math.abs(Number(a[1])-Number(p[1]))-Math.abs(Number(b[1])-Number(p[1]))||a[0].localeCompare(b[0]))
+   .slice(0,want-out.length);
+  return out.concat(clothes)}
+ return out}
 // Accessories for this item (Mike Dec 29 2026, exact-fit audit
 // same day): automatic by brand + model/collection + product
 // kind — stroller gear only on strollers, crib rails only on
@@ -1142,7 +1188,7 @@ function render(){
  const crumbs=p[5]?p[5].split('>').map(x=>x.trim()).filter(Boolean):[];
  const acc=accessoryProducts(PRODUCTS,p,12);
  const accSlugs=new Set(acc.map(r=>slugOf(r[2])));
- const rel=relatedProducts(PRODUCTS,p,12).filter(r=>!accSlugs.has(slugOf(r[2]))).slice(0,4);
+ const rel=relatedProducts(PRODUCTS,p,24,STOCK&&STOCK.p).filter(r=>!accSlugs.has(slugOf(r[2]))).slice(0,4);
  const recent=recentCards();
  $('app').innerHTML=
  '<div class="crumbs"><a href="https://www.mystrollers.com/">Home</a>'+
