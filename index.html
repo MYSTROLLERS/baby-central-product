@@ -157,6 +157,16 @@ h1{font-size:36px;line-height:1.15;margin:8px 0 6px}
 .tile:nth-child(3n)::after{left:auto;right:0;transform:translateY(4px)}
 .tile:nth-child(3n+1):hover::after,.tile:nth-child(3n+1):focus-visible::after,.tile:nth-child(3n):hover::after,.tile:nth-child(3n):focus-visible::after{transform:translateY(0)}}
 .tile .tp{display:block;margin-top:4px;color:#000}
+/* Audit fix 10, option A (Mike Dec 31 2026): a color with no
+   photo shows its name + "photo coming" instead of another
+   color's picture (phones have no hover). Photo tiles are
+   unchanged. Same photo legitimately shared (size variants)
+   keeps the picture and prints the label under those tiles,
+   fixed-height line on that product so prices align. */
+.tile .nophoto{height:76px;border-radius:8px;background:#f7f7f7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;box-sizing:border-box}
+.tile .nophoto b{font-size:14px;line-height:1.2}
+.tile .nophoto span{font-size:11px;font-weight:600;color:#777}
+.tile .tname{display:flex;align-items:center;justify-content:center;min-height:34px;margin-top:4px;font-size:13px;line-height:1.25}
 .buyrow{display:flex;gap:12px;margin:26px 0 12px;align-items:stretch}
 .qty{display:flex;align-items:center;border:1px solid #bbb;border-radius:999px;overflow:hidden}
 .qty button{width:44px;height:100%;min-height:54px;border:0;background:#fff;font-size:22px;cursor:pointer}
@@ -406,6 +416,19 @@ function qtyCapFor(s){
 function cappedQty(n,cap){
  const q=Math.max(1,Math.min(9,parseInt(n)||1));
  return cap===null||cap===undefined?q:Math.max(1,Math.min(q,cap))}
+// Audit fix 10, option A (Mike Dec 31 2026): per-variant tile
+// photo state. 'nophoto' = no imageId (or no shop id to build
+// its URL) — tile shows the color name, never another color's
+// picture. 'dup' = same imageId shared by 2+ variants (size
+// variants) — keep the photo, print the label under it.
+// 'photo' = its own photo, tile unchanged.
+function tilePhotoState(variants,hasShop){
+ const counts={};
+ (variants||[]).forEach(v=>{const id=v&&v.imageId?String(v.imageId):'';
+  if(id&&hasShop)counts[id]=(counts[id]||0)+1});
+ return (variants||[]).map(v=>{const id=v&&v.imageId?String(v.imageId):'';
+  if(!id||!hasShop)return 'nophoto';
+  return counts[id]>1?'dup':'photo'})}
 // Audit fix 9 (Dec 31 2026): related row on every page, and
 // never an out-of-stock or closeout card. Three products with
 // no category and a one-off brand (Beaba bottle brush, Maison
@@ -1350,14 +1373,23 @@ function renderBuy(){
 function renderTiles(){
  const box=$('tiles');if(!box)return;
  if(variants.length<2){box.innerHTML='';renderBuy();return}
+ const states=tilePhotoState(variants,!!shopId(cur[3]));
+ const anyDup=states.includes('dup');
  box.innerHTML=variants.map((v,i)=>{
   const label=cleanColorLabel(v.label)||('Option '+(i+1));
-  // Tile = image + price only (Mike Dec 29 2026): no color
-  // title text in the box, the Color line above the tiles
-  // shows the selected color. Hover/focus shows the color
-  // name as a tooltip (data-color); tap still selects.
+  // Tile = image + price (Mike Dec 29 2026); hover/focus shows
+  // the color name (data-color), tap selects, Color line above
+  // shows the selected color. Audit fix 10 option A (Mike
+  // Dec 31): no-photo color shows name + "photo coming", never
+  // another color's picture; shared-photo variants keep the
+  // picture with the label printed under those tiles only
+  // (fixed-height line on every tile of that product).
+  const pic=states[i]==='nophoto'
+   ?'<span class="nophoto"><b>'+esc(label)+'</b><span>photo coming</span></span>'
+   :'<img src="'+esc(variantImg(v))+'" alt="" loading="lazy" onerror="this.src=\''+esc(cur[3])+'\'">';
+  const name=anyDup?'<span class="tname">'+(states[i]==='dup'?esc(label):'')+'</span>':'';
   return '<button type="button" class="tile" data-i="'+i+'" data-color="'+esc(label)+'" aria-label="'+esc(label)+'">'+
-   '<img src="'+esc(variantImg(v))+'" alt="" loading="lazy" onerror="this.src=\''+esc(cur[3])+'\'">'+
+   pic+name+
    '<span class="tp">'+money(cur[1])+'</span></button>'}).join('');
  box.addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)pick(parseInt(b.dataset.i))});
  renderBuy()}
