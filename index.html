@@ -695,8 +695,16 @@ function accessoryProducts(products,p,limit){
   typeCount[r.type]=(typeCount[r.type]||0)+1;picked.push(r)}
  return picked.sort((a,b)=>b.s-a.s).map(r=>r.x)}
 function skuFor(p,v){
- const vs=v&&String(v.sku||'').trim();
+ const vs=v&&String(v.sku||'').replace(/[\u200b-\u200d\ufeff]/g,'').trim();
  if(vs)return{label:'SKU',value:vs};
+ // Mike Dec 31 2026 9:22 PM: changing variation left the SKU
+ // the same. Cause: newer colors often have no Lightspeed
+ // variant SKU (e.g. Butterfly 2 Forest Green, Dadada Austin
+ // Almond Milk/Walnut), and this fell back to the product-level
+ // MPN, identical for every color. A selected variant shows
+ // its own SKU or the reserved blank line — never another
+ // variant's/product's code. MPN only before any pick.
+ if(v)return null;
  const mpn=String((p&&p[10])||'').trim();
  return mpn?{label:'MPN',value:mpn}:null}
 function specRows(p,color,v){
@@ -1049,6 +1057,7 @@ const GOOGLE_REVIEWS=[
 /*PRODUCT-CORE-END*/
 const $=id=>document.getElementById(id);
 let PRODUCTS=[],STOCK=null,cur=null,variants=[],sel=-1,qtyN=1,resolved=false,RECENT_ITEMS=[],variantPromise=null,qtyCapNote=null;
+let userPickedVariantId='';
 let DETAILS_STATE='idle';
 let galleryUrls=[],galleryIdx=0,galleryTouched=false;
 function readRecent(){
@@ -1319,7 +1328,9 @@ function renderBuy(){
  const colorline=$('colorline');
  if(variants.length>1||label){colorline.style.display='';$('colorname').textContent=label||'Pick a color'}
  else colorline.style.display='none';
- document.querySelectorAll('#tiles .tile').forEach((el,i)=>el.classList.toggle('on',i===sel));
+ document.querySelectorAll('#tiles .tile').forEach((el,i)=>{
+  el.classList.toggle('on',i===sel);
+  el.setAttribute('aria-pressed',i===sel?'true':'false')});
  const vs=v?stockForVariant(v.variantId):null;
  // Badge + Notify use exact-color stock only (audit fix 6):
  // no any-color product-row fallback on multi-color items.
@@ -1388,13 +1399,14 @@ function renderTiles(){
    ?'<span class="nophoto"><b>'+esc(label)+'</b><span>photo coming</span></span>'
    :'<img src="'+esc(variantImg(v))+'" alt="" loading="lazy" onerror="this.src=\''+esc(cur[3])+'\'">';
   const name=anyDup?'<span class="tname">'+(states[i]==='dup'?esc(label):'')+'</span>':'';
-  return '<button type="button" class="tile" data-i="'+i+'" data-color="'+esc(label)+'" aria-label="'+esc(label)+'">'+
+  return '<button type="button" class="tile" data-i="'+i+'" data-variant-id="'+esc(v.variantId)+'" aria-pressed="'+(i===sel)+'" data-color="'+esc(label)+'" aria-label="'+esc(label)+'">'+
    pic+name+
    '<span class="tp">'+money(cur[1])+'</span></button>'}).join('');
- box.addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)pick(parseInt(b.dataset.i))});
+ box.onclick=e=>{const b=e.target.closest('.tile');if(b)pick(parseInt(b.dataset.i),false,true)};
  renderBuy()}
-function pick(i,keepPhoto){
+function pick(i,keepPhoto,fromUser){
  sel=i;const v=selectedVariant();if(!v)return;
+ if(fromUser)userPickedVariantId=String(v.variantId);
  // Choosing a color shows that color photo. Async re-renders use
  // keepPhoto so they never undo a photo the customer swiped to,
  // while sel/color/SKU/cart state stays exactly as selected.
@@ -1435,7 +1447,12 @@ function resolveVariants(force){
    variants=all.filter(v=>/^\d+$/.test(String(v.variantId||'')));
    resolved=true;
    const want=new URLSearchParams(location.search).get('id');
-   let idx=prevId?variants.findIndex(v=>String(v.variantId)===prevId):-1;
+   // A color tapped while this resolve was in flight wins over
+   // the pre-fetch selection/URL — a stale completion must
+   // never revert SKU/color/cart to the previous variant.
+   let idx=userPickedVariantId
+    ?variants.findIndex(v=>String(v.variantId)===userPickedVariantId):-1;
+   if(idx<0&&prevId)idx=variants.findIndex(v=>String(v.variantId)===prevId);
    if(idx<0&&want)idx=variants.findIndex(v=>String(v.variantId)===want);
    if(idx<0&&variants.length===1)idx=0;
    if(idx<0){const main=fileId(cur[3]);
@@ -1491,7 +1508,13 @@ async function loadConfig(){
     if(old){for(let i=0;i<8;i++)old[i]=row[i]}
     else PRODUCTS.push([...row,'','','',''])});
    if(cur){const fresh=PRODUCTS.find(p=>slugOf(p[2])===slugOf(cur[2]));if(fresh)cur=fresh}}
-  if(cur){render();if(resolved)renderTiles();if(sel>=0)pick(sel,true)}
+  if(cur){
+   if(userPickedVariantId||galleryTouched){
+    // Customer already tapped a variation/photo: a full
+    // render() rebuild here can swallow their next tap and
+    // reset the buy box mid-selection. Refresh state only.
+    if(resolved)renderTiles();renderBuy()}
+   else{render();if(resolved)renderTiles();if(sel>=0)pick(sel,true)}}
  }catch(e){}}
 let BUNDLE=[];
 function updateBundle(){
